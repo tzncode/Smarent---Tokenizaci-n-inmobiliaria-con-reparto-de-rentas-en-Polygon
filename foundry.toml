@@ -1,0 +1,80 @@
+# Configuración de Foundry
+# Referencia completa: https://getfoundry.sh/config/reference/overview
+
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+script = "script"
+libs = ["lib"]
+
+# Versión del compilador fijada: compilaciones reproducibles y verificables.
+solc_version = "0.8.39"
+# Polygon PoS soporta Cancun (PUSH0, MCOPY, transient storage).
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+
+# Las advertencias del compilador se tratan como errores en CI (ver profile.ci).
+deny = "never"
+
+# Los tests de validación de upgrades (test/upgrades) necesitan ffi: se ejecutan con su propio perfil.
+no_match_path = "test/upgrades/*"
+
+[profile.default.fuzz]
+runs = 1000
+seed = "0x1"
+
+[profile.default.invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+# Perfil para CI: más iteraciones de fuzzing e invariantes.
+# Uso: FOUNDRY_PROFILE=ci forge test
+[profile.ci]
+deny = "warnings"
+
+[profile.ci.fuzz]
+runs = 10000
+
+[profile.ci.invariant]
+runs = 512
+depth = 128
+
+# Perfil para el plugin de OpenZeppelin (validación de seguridad de upgrades y scripts de despliegue).
+# ffi permite a los tests/scripts ejecutar comandos (npx @openzeppelin/upgrades-core). Por mínimo privilegio
+# solo se activa aquí. Uso: forge clean && FOUNDRY_PROFILE=upgrades forge test
+[profile.upgrades]
+ffi = true
+ast = true
+build_info = true
+extra_output = ["storageLayout"]
+match_path = "test/upgrades/*"
+no_match_path = "test/{fork,invariant}/*"
+
+[lint]
+# Excluidos de forma consciente (ver docs/SEGURIDAD.md, "Hallazgos aceptados"):
+# - calls-loop / require-revert-in-loop: las operaciones batch (batchMint, batchRegisterIdentity) son
+#   "todo o nada" a propósito, y las llamadas externas van a contratos propios del sistema.
+exclude_lints = ["calls-loop", "require-revert-in-loop"]
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = false
+int_types = "long"
+quote_style = "double"
+number_underscore = "thousands"
+sort_imports = true
+
+# Endpoints RPC: se leen de variables de entorno (.env), nunca se escriben aquí.
+[rpc_endpoints]
+localhost = "http://127.0.0.1:8545"
+amoy = "${AMOY_RPC_URL}"
+polygon = "${POLYGON_RPC_URL}"
+
+# Verificación en Polygonscan con la API V2 de Etherscan (una sola key para todas las redes).
+[etherscan]
+amoy = { key = "${ETHERSCAN_API_KEY}", chain = 80002 }
+polygon = { key = "${ETHERSCAN_API_KEY}", chain = 137 }

@@ -1,0 +1,77 @@
+name: CI
+
+permissions: {}
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Las acciones de terceros se fijan por hash de commit (una etiqueta se puede mover; un hash no).
+jobs:
+  test:
+    name: Build, lint y tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install Node (validación de upgrades de OpenZeppelin)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install @openzeppelin/upgrades-core (versión fijada en package-lock.json)
+        run: npm ci --no-audit --no-fund
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Formato
+        run: forge fmt --check
+
+      - name: Compilación y tamaño de contratos
+        run: forge build --sizes
+
+      - name: Lint de seguridad
+        run: forge lint
+
+      - name: Tests unitarios, fuzz, invariantes y fork (perfil CI)
+        run: forge test -vvv
+        env:
+          FOUNDRY_PROFILE: ci
+          # Los tests de fork se omiten si el secreto no está configurado.
+          POLYGON_RPC_URL: ${{ secrets.POLYGON_RPC_URL }}
+
+      - name: Validación de seguridad de upgrades (OpenZeppelin) y script de despliegue
+        run: forge clean && forge test -vvv
+        env:
+          FOUNDRY_PROFILE: upgrades
+
+      - name: Cobertura
+        run: forge coverage --no-match-coverage '(test|script)/' --report summary
+
+  slither:
+    name: Análisis estático (Slither)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Slither
+        uses: crytic/slither-action@b52cc1cbfee9ca3e8722dd5224299d16c9a6b80f # v0.4.2
+        with:
+          target: .
+          slither-config: slither.config.json
+          fail-on: high

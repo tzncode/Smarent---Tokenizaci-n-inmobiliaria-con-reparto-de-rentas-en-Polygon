@@ -1,0 +1,20 @@
+{
+  "editor.formatOnSave": true,
+  "[solidity]": {
+    "editor.defaultFormatter": "NomicFoundation.hardhat-solidity",
+    "editor.tabSize": 4
+  },
+  "solidity.formatter": "forge",
+  "files.exclude": {
+    "cache": true,
+    "out": true
+  },
+  "search.exclude": {
+    "lib": true,
+    "broadcast": true
+  },
+  "files.associations": {
+    ".env.example": "dotenv"
+  },
+  "coverage-gutters.coverageFileNames": ["lcov.info"]
+}

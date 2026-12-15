@@ -1,0 +1,9 @@
+{
+  "name": "property-tokenization",
+  "private": true,
+  "license": "MIT",
+  "description": "Herramientas de desarrollo: validación de seguridad de upgrades (OpenZeppelin)",
+  "devDependencies": {
+    "@openzeppelin/upgrades-core": "1.48.0"
+  }
+}

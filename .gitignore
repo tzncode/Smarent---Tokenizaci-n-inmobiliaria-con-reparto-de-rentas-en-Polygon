@@ -1,0 +1,29 @@
+# Compilación de Foundry
+cache/
+out/
+
+# Cobertura
+lcov.info
+coverage/
+
+# Logs de despliegue: se versionan los de redes reales (registro de lo desplegado),
+# no los de la red local ni las simulaciones.
+!/broadcast
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# Secretos: NUNCA se suben
+.env
+.env.*
+!.env.example
+*.key
+keystore/
+
+# Sistema y editores
+.DS_Store
+.logs/
+.ignore/
+.idea/
+
+# Node (herramienta de validación de upgrades)
+node_modules/

@@ -1,0 +1,91 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "forge: build",
+      "type": "shell",
+      "command": "forge build --sizes",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: test",
+      "type": "shell",
+      "command": "forge test -vvv",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: test (archivo actual)",
+      "type": "shell",
+      "command": "forge test -vvvv --match-path ${relativeFile}",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: test CI (fuzz intensivo + fork si hay POLYGON_RPC_URL)",
+      "type": "shell",
+      "command": "set -a && [ -f .env ] && source .env; set +a; FOUNDRY_PROFILE=ci forge test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: test fork (Polygon mainnet)",
+      "type": "shell",
+      "command": "set -a && source .env && set +a && forge test --match-path 'test/fork/*' -vv",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: validación de upgrades (OpenZeppelin)",
+      "type": "shell",
+      "command": "forge clean && FOUNDRY_PROFILE=upgrades forge test -vv",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: coverage (lcov para Coverage Gutters)",
+      "type": "shell",
+      "command": "forge coverage --no-match-coverage '(test|script)/' --report lcov --report summary",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: gas snapshot",
+      "type": "shell",
+      "command": "forge snapshot",
+      "problemMatcher": []
+    },
+    {
+      "label": "forge: fmt + lint",
+      "type": "shell",
+      "command": "forge fmt && forge lint",
+      "problemMatcher": []
+    },
+    {
+      "label": "slither: análisis estático",
+      "type": "shell",
+      "command": "slither . --config-file slither.config.json",
+      "problemMatcher": []
+    },
+    {
+      "label": "anvil: red local",
+      "type": "shell",
+      "command": "anvil",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "deploy: local (anvil)",
+      "type": "shell",
+      "command": "forge clean && FOUNDRY_PROFILE=upgrades forge build && FOUNDRY_PROFILE=upgrades forge script script/DeployProperty.s.sol --rpc-url localhost --broadcast --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "problemMatcher": []
+    },
+    {
+      "label": "deploy: Amoy (simulación, sin enviar)",
+      "type": "shell",
+      "command": "set -a && source .env && set +a && forge clean && FOUNDRY_PROFILE=upgrades forge build && FOUNDRY_PROFILE=upgrades forge script script/DeployProperty.s.sol --rpc-url amoy --account deployer",
+      "problemMatcher": []
+    }
+  ]
+}
