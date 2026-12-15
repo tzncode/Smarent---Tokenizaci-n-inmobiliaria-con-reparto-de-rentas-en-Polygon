@@ -1,4 +1,6 @@
-# Tokenización inmobiliaria con reparto de rentas en Polygon
+# Smarent
+
+**Tokenización inmobiliaria con reparto de rentas en Polygon.**
 
 Smart contracts para tokenizar un inmueble que pertenece a una SPV y repartir el alquiler entre los inversores en USDC.
 
